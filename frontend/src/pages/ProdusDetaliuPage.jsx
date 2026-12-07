@@ -67,7 +67,7 @@ export default function ProdusDetaliuPage() {
         <p className="error" data-testid="error">
           Could not load product: {error}
         </p>
-        <Link to="/">Back to catalog</Link>
+        <Link to="/">Back to my listings</Link>
       </section>
     );
   }
@@ -75,7 +75,7 @@ export default function ProdusDetaliuPage() {
   return (
     <section className={`panel ${styles.detail}`} data-testid="detail">
       <Link to="/" className={styles.back}>
-        ← Back to catalog
+        ← Back to my listings
       </Link>
 
       <div

@@ -1,4 +1,4 @@
--- Schema PhotoGear Store, Etapa 10
+-- Schema PhotoGear Store (Etapa 10, cu utilizatorii din Etapa 11)
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 
@@ -51,10 +51,15 @@ CREATE TABLE produse (
 -- Date inițiale
 INSERT INTO categorii (nume) VALUES ('Cameras'), ('Lenses'), ('Accessories');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Demo User', 'demo@photogear.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@photogear.local',
+   '$2b$10$/3xSGGyG9df2OQkeRyPueOX01NWqUxF/WJAaiJoM8lJv58aoFxGb.'),
+  (2, 'Bogdan Demo', 'bogdan@photogear.local',
+   '$2b$10$/3xSGGyG9df2OQkeRyPueOX01NWqUxF/WJAaiJoM8lJv58aoFxGb.');
 
+-- Produse diferite pentru fiecare utilizator, ca separarea datelor să se vadă
+-- Ana (user 1): produsele 1-3; Bogdan (user 2): produsele 4-6
 INSERT INTO produse
   (user_id, categorie_id, titlu, inStoc, conditie, brand, pret, imagine, descriere, specificatii)
 VALUES
@@ -70,12 +75,12 @@ VALUES
    '/img/astro.jpg',
    'Sturdy aluminum tripod designed for long-exposure night sky photography with minimal vibration.',
    'Max height 175 cm · 360° ball head · Quick-release plate · Max load 10 kg · Weight 1.4 kg'),
-  (1, 1, 'Sony Alpha a7 III', FALSE, 'new', 'Sony', 7800,
+  (2, 1, 'Sony Alpha a7 III', FALSE, 'new', 'Sony', 7800,
    '/img/SmallRig L Bracket for Sony Alpha 7 III _ Alpha 7R III _ Alpha 9 Camera 2122.jpg',
    'Full-frame mirrorless camera offering outstanding low-light performance, fast autofocus, and 5-axis stabilization.',
    '24.2 MP Full-Frame BSI CMOS · 693-point AF · 10 fps burst · 4K HDR video · Dual SD slots'),
-  (1, 2, '50mm Prime Lens', TRUE, 'used', 'Canon', 520,
+  (2, 2, '50mm Prime Lens', TRUE, 'used', 'Canon', 520,
    '/img/25+ Canon EF 50mm F_1_8 STM Prime Lens - Black for sale _ Updated Nov 2026.jpg',
    'Lightweight standard prime lens with a wide f/1.8 aperture for sharp portraits and smooth background blur.',
    '50mm focal length · f/1.8–f/22 aperture · STM stepping motor · EF mount · Weight 160 g'),
-  (1, NULL, 'Lens cleaning kit', TRUE, 'new', NULL, NULL, NULL, NULL, NULL);
+  (2, NULL, 'Lens cleaning kit', TRUE, 'new', NULL, NULL, NULL, NULL, NULL);

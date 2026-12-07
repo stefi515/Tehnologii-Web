@@ -5,7 +5,7 @@ export default function ProdusList({ produse, onToggle, onDelete }) {
   if (produse.length === 0) {
     return (
       <p className="empty" data-testid="empty">
-        No products available in the catalog.
+        You have no listings yet. Add your first one above.
       </p>
     );
   }

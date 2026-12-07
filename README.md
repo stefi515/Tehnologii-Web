@@ -22,7 +22,7 @@ Open `index.html` in a browser. No build step, no server.
 | Tool | Used for |
 | -------------- | ----------------------------------------- |
 | Gemini | Clarifying Git setup |
-| Claude | Stage 10: MariaDB schema, database routes, edit form |
+| Claude | Stages 10-11: MariaDB, edit form, authentication, public Shop page |
 
 Details per stage: see the ai-log/ folder.
 ## Stage 2: data logic
@@ -87,6 +87,23 @@ cd frontend && npm install && npm run dev   # terminal 2, port 5173
 `docker compose down -v` followed by `docker compose up -d` resets the
 database to the sample data from `database/schema.sql`.
 
+## Stage 11: authentication
+Register and login with passwords stored as bcrypt hashes and JWT tokens.
+Every product belongs to the seller who listed it, and the user id always
+comes from the token, never from the request body. Each seller manages only
+their own products under My Listings; another seller's product returns 404.
+
+Extra: a public Shop page (`/shop`) lets anyone browse the products of all
+sellers, read-only, showing only the seller's name.
+
+Demo accounts: `ana@photogear.local` and `bogdan@photogear.local`, password
+`parola123`. `backend/.env` also needs `JWT_SECRET` (at least 32 random
+characters) and `JWT_EXPIRES_IN`; run `docker compose down -v` and
+`docker compose up -d` once to load the demo accounts.
+
+The token is kept in localStorage for simplicity. A script running in the
+page could read it, which is why real applications prefer httpOnly cookies.
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -98,7 +115,8 @@ database to the sample data from `database/schema.sql`.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 ## Verification table
 
 | ID | Requirement | Where (permalink) | How to check |

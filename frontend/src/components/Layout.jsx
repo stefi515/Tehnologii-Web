@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 function temaInitiala() {
@@ -14,11 +15,18 @@ function navClass({ isActive }) {
 
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   function handleTema() {
     const noua = tema === "dark" ? "light" : "dark";
     setTema(noua);
     document.documentElement.dataset.theme = noua;
+  }
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
   }
 
   return (
@@ -28,12 +36,38 @@ export default function Layout() {
           <span className={styles.logo}>PhotoGear Store</span>
           <div className={styles.actions}>
             <nav className={styles.nav} data-testid="nav">
-              <NavLink to="/" end className={navClass}>
-                Catalog
+              <NavLink to="/shop" className={navClass}>
+                Shop
               </NavLink>
+              {user && (
+                <NavLink to="/" end className={navClass}>
+                  My Listings
+                </NavLink>
+              )}
               <NavLink to="/despre" className={navClass}>
                 About
               </NavLink>
+              {user ? (
+                <>
+                  <span className={styles.user}>{user.nume}</span>
+                  <button
+                    className={styles.logout}
+                    onClick={handleLogout}
+                    data-testid="logout"
+                  >
+                    Log Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login" className={navClass}>
+                    Log In
+                  </NavLink>
+                  <NavLink to="/register" className={navClass}>
+                    Sign Up
+                  </NavLink>
+                </>
+              )}
             </nav>
             <button
               className={styles.themeToggle}

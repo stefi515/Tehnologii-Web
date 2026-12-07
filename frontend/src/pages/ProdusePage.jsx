@@ -87,7 +87,7 @@ export default function ProdusePage() {
       <section className="panel">
         <div className={styles.catalogHeader}>
           <div>
-            <h2>Equipment Catalog</h2>
+            <h2>My Listings</h2>
             <p className={styles.summary}>
               {produse.length} items, {inStoc} in stock
             </p>
@@ -96,8 +96,8 @@ export default function ProdusePage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search equipment..."
-            aria-label="Search equipment"
+            placeholder="Search my listings..."
+            aria-label="Search my listings"
             className={styles.search}
           />
         </div>

@@ -2,6 +2,9 @@ import express from "express";
 import cors from "cors";
 import produseRouter from "./routes/produse.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import shopRouter from "./routes/shop.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -15,8 +18,14 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/produse", produseRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /produse cere un token valid
+app.use("/produse", requireAuth, produseRouter);
 app.use("/categorii", categoriiRouter);
+
+// Magazinul public (doar citire), fără token
+app.use("/shop", shopRouter);
 
 // Rută necunoscută
 app.use((req, res) => {
