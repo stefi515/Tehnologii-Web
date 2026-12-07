@@ -238,3 +238,16 @@ page could read it, which is why real applications prefer httpOnly cookies.
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/stefi515/Tehnologii-Web/blob/f0ec3551f2806c97bda49cc81937c1c933348e46/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/stefi515/Tehnologii-Web/blob/f0ec3551f2806c97bda49cc81937c1c933348e46/README.md#stage-10-mariadb-and-full-crud), [ai-log/etapa-10.md](https://github.com/stefi515/Tehnologii-Web/blob/f0ec3551f2806c97bda49cc81937c1c933348e46/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [Stage 10 commit](https://github.com/stefi515/Tehnologii-Web/commit/f0ec3551f2806c97bda49cc81937c1c933348e46) | commit history |
+
+### Stage 11 verification table
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/backend/src/routes/auth.js#L27-L56) | `SELECT email, parola_hash FROM users` |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/backend/src/routes/auth.js#L59-L76) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/backend/src/app.js#L24), [middleware/auth.js](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/backend/src/middleware/auth.js#L4-L20) | curl without header |
+| S11-R4 | two users see different lists | [routes/produse.js (req.user.id)](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/backend/src/routes/produse.js#L54-L60) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/produse.js (loadProdus)](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/backend/src/routes/produse.js#L37-L51) | curl with Ana's token on Bogdan's id (`/produse/4`) |
+| S11-R6 | user_id comes only from req.user.id | [routes/produse.js](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/backend/src/routes/produse.js) | search for `DEMO_USER_ID`, `req.body.user_id` |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/frontend/src/auth/AuthContext.jsx#L11-L25) | refresh, then Log Out |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/README.md#stage-11-authentication), [ai-log/etapa-11.md](https://github.com/stefi515/Tehnologii-Web/blob/9ace1f0afd3d239e49fe592f1dd1fbf796a743da/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [Stage 11 commit](https://github.com/stefi515/Tehnologii-Web/commit/9ace1f0afd3d239e49fe592f1dd1fbf796a743da) | commit history |
