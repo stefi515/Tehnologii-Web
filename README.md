@@ -22,6 +22,7 @@ Open `index.html` in a browser. No build step, no server.
 | Tool | Used for |
 | -------------- | ----------------------------------------- |
 | Gemini | Clarifying Git setup |
+| Claude | Stage 10: MariaDB schema, database routes, edit form |
 
 Details per stage: see the ai-log/ folder.
 ## Stage 2: data logic
@@ -67,6 +68,24 @@ json-server is gone. The API is an Express server in `backend/`, with REST route
 ```bash
 cd backend && npm install && npm run dev    # terminal 1, port 3001
 cd frontend && npm install && npm run dev   # terminal 2, port 5173
+```
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables (`users`, `categorii`,
+`produse`), with foreign keys, an ENUM for the condition and a BOOLEAN for
+stock. All queries are parameterized, and a LEFT JOIN brings the category
+name with every product. Editing and deleting are done on the detail page,
+with the same form used for adding.
+
+```bash
+cp .env.example .env                    # passwords for Docker (not on Git)
+cp backend/.env.example backend/.env    # same DB values, read by the server
+docker compose up -d                    # MariaDB on port 3306
+cd backend && npm install && npm run dev    # terminal 1, port 3001
+cd frontend && npm install && npm run dev   # terminal 2, port 5173
+```
+`docker compose down -v` followed by `docker compose up -d` resets the
+database to the sample data from `database/schema.sql`.
 
 ## Status
 - [x] Stage 1: static mockup
@@ -78,6 +97,8 @@ cd frontend && npm install && npm run dev   # terminal 2, port 5173
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 ## Verification table
 
 | ID | Requirement | Where (permalink) | How to check |
@@ -175,3 +196,27 @@ cd frontend && npm install && npm run dev   # terminal 2, port 5173
 | S8-R6 | `data-testid` attributes from tables 7.3 and 8.2; detail route `/produse/:id` | [Layout.jsx](https://github.com/stefi515/Tehnologii-Web/blob/main/frontend/src/components/Layout.jsx), [ProdusCard.jsx](https://github.com/stefi515/Tehnologii-Web/blob/main/frontend/src/components/ProdusCard.jsx), [ProdusDetaliuPage.jsx](https://github.com/stefi515/Tehnologii-Web/blob/main/frontend/src/pages/ProdusDetaliuPage.jsx), [NotFoundPage.jsx](https://github.com/stefi515/Tehnologii-Web/blob/main/frontend/src/pages/NotFoundPage.jsx) | `querySelector` in the console |
 | S8-R7 | README Stage 8 section + AI log | [README.md](https://github.com/stefi515/Tehnologii-Web/blob/main/README.md#stage-8-routing-and-detail-page), [ai-log/etapa-08.md](https://github.com/stefi515/Tehnologii-Web/blob/main/ai-log/etapa-08.md) | read |
 | S8-R8 | commit "Stage 8" pushed | [Stage 8 commit](https://github.com/stefi515/Tehnologii-Web/commit/b4b8652e9c43738f549dfa31a6c01e284869cf86) | commit history |
+
+### Stage 9 verification table
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [package.json](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/backend/package.json#L7-L10), [server.js](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/backend/src/server.js#L3-L7) | run it, open `/health` |
+| S9-R2 | all five routes answer with the right codes | [routes/produse.js](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/backend/src/routes/produse.js#L84-L127) | `curl` GET, POST, PATCH, DELETE on `/produse` |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/backend/src/validation.js#L5-L46) | POST with empty title |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/frontend/package.json), [api.js](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/frontend/src/api.js#L9-L12) | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | [app.js (cors)](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/backend/src/app.js#L8) | open console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/stefi515/Tehnologii-Web/blob/7d6590adf2fa579745057ab5a2d18b9ba9d9e268/README.md#stage-9-own-backend), [ai-log/etapa-09.md](https://github.com/stefi515/Tehnologii-Web/blob/main/ai-log/etapa-09.md) | read |
+| S9-R7 | commit "Stage 9" pushed | [Stage 9 commit](https://github.com/stefi515/Tehnologii-Web/commit/7d6590adf2fa579745057ab5a2d18b9ba9d9e268) | commit history |
+
+### Stage 10 verification table
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S10-R1 | three tables with primary and foreign keys | [schema.sql](https://github.com/stefi515/Tehnologii-Web/blob/main/database/schema.sql#L18-L49) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml (volume)](https://github.com/stefi515/Tehnologii-Web/blob/main/docker-compose.yml#L17-L21) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [routes/produse.js (SELECT_PRODUS)](https://github.com/stefi515/Tehnologii-Web/blob/main/backend/src/routes/produse.js#L11-L17), [ProdusCard.jsx](https://github.com/stefi515/Tehnologii-Web/blob/main/frontend/src/components/ProdusCard.jsx#L32-L34) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [ProdusDetaliuPage.jsx](https://github.com/stefi515/Tehnologii-Web/blob/main/frontend/src/pages/ProdusDetaliuPage.jsx#L40-L54), [ProdusePage.jsx](https://github.com/stefi515/Tehnologii-Web/blob/main/frontend/src/pages/ProdusePage.jsx#L45-L67) | try each |
+| S10-R5 | no SQL built from client values | [routes/produse.js (all queries use ?)](https://github.com/stefi515/Tehnologii-Web/blob/main/backend/src/routes/produse.js) | search for `${` in queries: only the `SELECT_PRODUS` constant and column names from validation, every value uses `?` |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/stefi515/Tehnologii-Web/blob/main/.gitignore), [backend/.env.example](https://github.com/stefi515/Tehnologii-Web/blob/main/backend/.env.example#L7) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/stefi515/Tehnologii-Web/blob/main/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/stefi515/Tehnologii-Web/blob/main/README.md#stage-10-mariadb-and-full-crud), [ai-log/etapa-10.md](https://github.com/stefi515/Tehnologii-Web/blob/main/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [Stage 10 commit](PUNE-AICI-LINKUL-COMMITULUI) | commit history |

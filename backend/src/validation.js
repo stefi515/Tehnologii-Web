@@ -1,7 +1,12 @@
+// Validare pe server: datele de la client nu sunt niciodată de încredere.
+// Valorile trebuie să fie identice cu ENUM-ul din database/schema.sql și cu frontend/src/constants.js
 export const CONDITII = ["new", "used", "open-box"];
 const TITLU_MAX = 100;
 
-// partial = true pentru PATCH (se verifică doar câmpurile trimise)[cite: 75]
+// Câmpuri text opționale, cu lungimea maximă din schema.sql (restul sunt ignorate)
+const CAMPURI_TEXT = { brand: 100, imagine: 255, descriere: 2000, specificatii: 2000 };
+
+// partial = true pentru PATCH (se verifică doar câmpurile trimise)
 export function valideazaProdus(body, { partial = false } = {}) {
   const erori = [];
   const date = {};
@@ -35,10 +40,25 @@ export function valideazaProdus(body, { partial = false } = {}) {
     date.inStoc = false;
   }
 
-  // Câmpuri opționale permise în lista albă (restul sunt ignorate)
- for (const camp of ["imagine", "brand", "descriere", "specificatii"]) {
+  // null sau lipsă înseamnă fără categorie
+  if (!partial || body.categorie_id !== undefined) {
+    const c = body.categorie_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      erori.push("categorie_id trebuie să fie un id valid sau null");
+    } else {
+      date.categorie_id = c;
+    }
+  }
+
+  // Câmpuri opționale permise în lista albă
+  for (const [camp, max] of Object.entries(CAMPURI_TEXT)) {
     if (body[camp] !== undefined && typeof body[camp] === "string") {
-      date[camp] = body[camp].trim();
+      const valoare = body[camp].trim();
+      if (valoare.length > max) {
+        erori.push(`${camp} are maximum ${max} de caractere`);
+      } else {
+        date[camp] = valoare;
+      }
     }
   }
 

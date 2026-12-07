@@ -4,6 +4,7 @@ import ProdusForm from "../components/ProdusForm.jsx";
 import {
   createProdus,
   deleteProdus,
+  fetchCategorii,
   fetchProduse,
   updateProdus,
 } from "../api.js";
@@ -11,6 +12,7 @@ import styles from "./ProdusePage.module.css";
 
 export default function ProdusePage() {
   const [produse, setProduse] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -19,8 +21,15 @@ export default function ProdusePage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchProduse();
-        if (!ignore) setProduse(data);
+        // cele două cereri pleacă în paralel
+        const [dateProduse, dateCategorii] = await Promise.all([
+          fetchProduse(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setProduse(dateProduse);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -35,7 +44,7 @@ export default function ProdusePage() {
 
   async function handleAdd(produs) {
     const creat = await createProdus(produs);
-    setProduse((prev) => [...prev, creat]);
+    setProduse((prev) => [creat, ...prev]); // cele mai noi primele, ca la server
   }
 
   async function handleToggle(id) {
@@ -60,7 +69,7 @@ export default function ProdusePage() {
   const query = search.trim().toLowerCase();
   const produseFiltrate = query
     ? produse.filter((p) =>
-        [p.titlu, p.brand, p.conditie, p.descriere]
+        [p.titlu, p.brand, p.conditie, p.descriere, p.categorie_nume]
           .filter(Boolean)
           .some((camp) => camp.toLowerCase().includes(query))
       )
@@ -72,7 +81,7 @@ export default function ProdusePage() {
     <div className={styles.stack}>
       <section className={`panel ${styles.addPanel}`}>
         <h2>Add Equipment</h2>
-        <ProdusForm onAdd={handleAdd} />
+        <ProdusForm categorii={categorii} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">

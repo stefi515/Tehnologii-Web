@@ -33,3 +33,7 @@ export function updateProdus(id, changes) {
 export function deleteProdus(id) {
   return request(`/produse/${id}`, { method: "DELETE" });
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}

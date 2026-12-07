@@ -3,10 +3,23 @@ import { CONDITII } from "../constants.js";
 import styles from "./ProdusForm.module.css";
 
 const TITLU_MAX = 100;
+// Produsele noi intră în stoc, ca până acum
+const GOL = { titlu: "", conditie: "new", categorie_id: null, inStoc: true };
 
-export default function ProdusForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [conditie, setConditie] = useState("new");
+// Folosit și la adăugare (pagina cu catalogul), și la editare (pagina de detaliu).
+export default function ProdusForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Add to Catalog",
+  resetDupaSalvare = true,
+  arataStatus = false,
+  vertical = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu);
+  const [conditie, setConditie] = useState(initial.conditie);
+  const [categorieId, setCategorieId] = useState(initial.categorie_id);
+  const [inStoc, setInStoc] = useState(initial.inStoc);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -30,14 +43,18 @@ export default function ProdusForm({ onAdd }) {
     setTrimite(true);
 
     try {
-      await onAdd({
+      await onSubmit({
         titlu: titlu.trim(),
         conditie,
-        inStoc: true,
-        imagine: "",
+        categorie_id: categorieId,
+        inStoc,
       });
-      setTitlu("");
-      setConditie("new");
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setConditie(GOL.conditie);
+        setCategorieId(GOL.categorie_id);
+        setInStoc(GOL.inStoc);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -46,7 +63,12 @@ export default function ProdusForm({ onAdd }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
+    <form
+      className={vertical ? `${styles.form} ${styles.vertical}` : styles.form}
+      onSubmit={handleSubmit}
+      noValidate
+      data-testid="form"
+    >
       <label>
         Equipment Title
         <input
@@ -73,13 +95,42 @@ export default function ProdusForm({ onAdd }) {
           ))}
         </select>
       </label>
+      <label>
+        Category
+        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">No category</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={inStoc}
+            onChange={(e) => setInStoc(e.target.checked)}
+            data-testid="form-inStoc"
+          />
+          In Stock
+        </label>
+      )}
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
         </p>
       )}
       <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Saving..." : "Add to Catalog"}
+        {trimite ? "Saving..." : submitLabel}
       </button>
     </form>
   );

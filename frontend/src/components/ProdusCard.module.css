@@ -78,3 +78,13 @@
   color: var(--danger);
   font-weight: 600;
 }
+
+/* Etapa 10: eticheta categoriei, adusă prin JOIN */
+.categorie {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}

@@ -1,34 +1,7 @@
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.form input,
-.form select {
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font: inherit;
-  font-weight: 400;
-  background: var(--card);
-  color: var(--text);
-}
-
-.form input[aria-invalid="true"] {
-  border-color: var(--danger);
-}
+/* Pe pagina cu catalogul: toate câmpurile pe un singur rând */
 .form {
   display: grid;
-  grid-template-columns: 2fr 1fr auto;
+  grid-template-columns: 2fr 1fr 1fr auto;
   gap: 12px;
   align-items: end;
 }
@@ -59,6 +32,26 @@
 .form p {
   grid-column: 1 / -1;
   margin: 0;
+}
+
+/* Etapa 10: la editare (pagina de detaliu), câmpurile stau unul sub altul */
+.form.vertical {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+/* Etapa 10: rândul cu bifa „In Stock”, pe o singură linie */
+.form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.form .checkbox input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--accent);
 }
 
 @media (max-width: 700px) {

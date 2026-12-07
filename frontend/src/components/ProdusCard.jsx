@@ -29,6 +29,10 @@ export default function ProdusCard({ produs, onToggle, onDelete }) {
           {produs.titlu}
         </Link>
 
+        {produs.categorie_nume && (
+          <span className={styles.categorie}>{produs.categorie_nume}</span>
+        )}
+
         {!produs.imagine && (
           <span className={`badge badge-${produs.conditie}`}>
             {ETICHETE_CONDITIE[produs.conditie] || produs.conditie}

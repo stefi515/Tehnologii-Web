@@ -1,21 +1,26 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchProdus } from "../api.js";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import ProdusForm from "../components/ProdusForm.jsx";
+import { deleteProdus, fetchCategorii, fetchProdus, updateProdus } from "../api.js";
 import { ETICHETE_CONDITIE } from "../constants.js";
 import styles from "./ProdusDetaliuPage.module.css";
 
 export default function ProdusDetaliuPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [produs, setProdus] = useState(null);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editare, setEditare] = useState(false);
 
   useEffect(() => {
     let ignore = false;
-    fetchProdus(id)
-      .then((data) => {
+    Promise.all([fetchProdus(id), fetchCategorii()])
+      .then(([dateProdus, dateCategorii]) => {
         if (!ignore) {
-          setProdus(data);
+          setProdus(dateProdus);
+          setCategorii(dateCategorii);
           setError(null);
         }
       })
@@ -31,6 +36,23 @@ export default function ProdusDetaliuPage() {
     };
   }, [id]);
 
+  // „Modifică” din CRUD
+  async function handleSave(modificari) {
+    const actualizat = await updateProdus(produs.id, modificari);
+    setProdus(actualizat);
+    setEditare(false);
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(`Delete "${produs.titlu}"?`)) return;
+    try {
+      await deleteProdus(produs.id);
+      navigate("/"); // înapoi la catalog după ștergere
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   if (loading) {
     return (
       <p className="info" data-testid="loading">
@@ -39,7 +61,7 @@ export default function ProdusDetaliuPage() {
     );
   }
 
-  if (error) {
+  if (error && !produs) {
     return (
       <section className="panel">
         <p className="error" data-testid="error">
@@ -56,7 +78,11 @@ export default function ProdusDetaliuPage() {
         ← Back to catalog
       </Link>
 
-      <div className={styles.content}>
+      <div
+        className={
+          produs.imagine ? styles.content : `${styles.content} ${styles.noImage}`
+        }
+      >
         {produs.imagine && (
           <div className={styles.imageWrap}>
             <img
@@ -68,52 +94,101 @@ export default function ProdusDetaliuPage() {
         )}
 
         <div className={styles.info}>
-          <h2
-            className={!produs.inStoc ? styles.unavailable : undefined}
-            data-testid="detail-title"
-          >
-            {produs.titlu}
-          </h2>
+          {editare ? (
+            <>
+              <h2>Edit Equipment</h2>
+              <ProdusForm
+                categorii={categorii}
+                initial={produs}
+                onSubmit={handleSave}
+                submitLabel="Save"
+                resetDupaSalvare={false}
+                arataStatus
+                vertical
+              />
+              <button className={styles.cancel} onClick={() => setEditare(false)}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <h2
+                className={!produs.inStoc ? styles.unavailable : undefined}
+                data-testid="detail-title"
+              >
+                {produs.titlu}
+              </h2>
 
-          {produs.descriere && (
-            <p className={styles.description}>{produs.descriere}</p>
+              {produs.descriere && (
+                <p className={styles.description}>{produs.descriere}</p>
+              )}
+
+              <dl className={styles.fields}>
+                {produs.brand && (
+                  <>
+                    <dt>Brand</dt>
+                    <dd>{produs.brand}</dd>
+                  </>
+                )}
+
+                {produs.pret != null && (
+                  <>
+                    <dt>Price</dt>
+                    <dd className={styles.price}>{produs.pret} RON</dd>
+                  </>
+                )}
+
+                <dt>Category</dt>
+                <dd>{produs.categorie_nume ?? "No category"}</dd>
+
+                <dt>Condition</dt>
+                <dd>
+                  <span className={`badge badge-${produs.conditie}`}>
+                    {ETICHETE_CONDITIE[produs.conditie] || produs.conditie}
+                  </span>
+                </dd>
+
+                <dt>Availability</dt>
+                <dd>{produs.inStoc ? "In Stock" : "Out of Stock"}</dd>
+
+                {produs.specificatii && (
+                  <>
+                    <dt>Specs</dt>
+                    <dd>{produs.specificatii}</dd>
+                  </>
+                )}
+
+                <dt>Added on</dt>
+                <dd>{new Date(produs.created_at).toLocaleString("en-GB")}</dd>
+
+                <dt>ID</dt>
+                <dd>{produs.id}</dd>
+              </dl>
+
+              {error && (
+                <p className="error" data-testid="error">
+                  {error}
+                </p>
+              )}
+
+              <div className={styles.actions}>
+                <button
+                  className="btn"
+                  onClick={() => setEditare(true)}
+                  data-testid="detail-edit"
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn-danger"
+                  onClick={handleDelete}
+                  data-testid="detail-delete"
+                >
+                  Delete
+                </button>
+              </div>
+            </>
           )}
-
-          <dl className={styles.fields}>
-            {produs.brand && (
-              <>
-                <dt>Brand</dt>
-                <dd>{produs.brand}</dd>
-              </>
-            )}
-
-            {produs.pret && (
-              <>
-                <dt>Price</dt>
-                <dd className={styles.price}>{produs.pret} RON</dd>
-              </>
-            )}
-
-            <dt>Condition</dt>
-            <dd>
-              <span className={`badge badge-${produs.conditie}`}>
-                {ETICHETE_CONDITIE[produs.conditie] || produs.conditie}
-              </span>
-            </dd>
-
-            <dt>Availability</dt>
-            <dd>{produs.inStoc ? "In Stock" : "Out of Stock"}</dd>
-
-            {produs.specificatii && (
-              <>
-                <dt>Specs</dt>
-                <dd>{produs.specificatii}</dd>
-              </>
-            )}
-
-            <dt>ID</dt>
-            <dd>{produs.id}</dd>
-          </dl>
         </div>
       </div>
     </section>
