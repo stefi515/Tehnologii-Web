@@ -104,6 +104,30 @@ characters) and `JWT_EXPIRES_IN`; run `docker compose down -v` and
 The token is kept in localStorage for simplicity. A script running in the
 page could read it, which is why real applications prefer httpOnly cookies.
 
+## Stage 12: Docker Compose
+The whole app runs with one command: nginx serves the built frontend,
+Node runs the API, MariaDB keeps the data.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+App: http://localhost:8080 · API: http://localhost:3001
+
+The values in `.env.example` are test values that start the app as they
+are; a real `.env` gets its own passwords and a generated `JWT_SECRET`.
+Inside the compose network the API reaches the database as `db`, while the
+React code runs in the browser, so it is built with
+`VITE_API_URL=http://localhost:3001`. nginx answers every unknown path with
+`index.html`, so refreshing `/produse/1` or `/shop/1` works. The backend
+waits for the database healthcheck and retries the connection, and its
+container does not run as root.
+
+`docker compose down` keeps the data, `docker compose down -v` resets it to
+`database/schema.sql`. Day-to-day development still uses `npm run dev`; the
+database port 3306 is no longer published, so for the local backend (or a
+SQL client) uncomment the `ports` lines under `db` in `docker-compose.yml`.
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -116,7 +140,8 @@ page could read it, which is why real applications prefer httpOnly cookies.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
 ## Verification table
 
 | ID | Requirement | Where (permalink) | How to check |
