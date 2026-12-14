@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ProdusForm from "../components/ProdusForm.jsx";
 import { deleteProdus, fetchCategorii, fetchProdus, updateProdus } from "../api.js";
-import { ETICHETE_CONDITIE } from "../constants.js";
+import { ETICHETE_CONDITIE, formatPret, listaSpecificatii } from "../constants.js";
+import { imageUrl } from "../api.js";
+import NoPhoto from "../components/NoPhoto.jsx";
 import styles from "./ProdusDetaliuPage.module.css";
 
 export default function ProdusDetaliuPage() {
@@ -78,20 +80,18 @@ export default function ProdusDetaliuPage() {
         ← Back to my listings
       </Link>
 
-      <div
-        className={
-          produs.imagine ? styles.content : `${styles.content} ${styles.noImage}`
-        }
-      >
-        {produs.imagine && (
-          <div className={styles.imageWrap}>
+      <div className={styles.content}>
+        <div className={styles.imageWrap}>
+          {produs.imagine ? (
             <img
-              src={produs.imagine}
+              src={imageUrl(produs.imagine)}
               alt={produs.titlu}
               className={styles.heroImage}
             />
-          </div>
-        )}
+          ) : (
+            <NoPhoto className={styles.heroImage} />
+          )}
+        </div>
 
         <div className={styles.info}>
           {editare ? (
@@ -131,12 +131,8 @@ export default function ProdusDetaliuPage() {
                   </>
                 )}
 
-                {produs.pret != null && (
-                  <>
-                    <dt>Price</dt>
-                    <dd className={styles.price}>{produs.pret} RON</dd>
-                  </>
-                )}
+                <dt>Price</dt>
+                <dd className={styles.price}>{formatPret(produs.pret)}</dd>
 
                 <dt>Category</dt>
                 <dd>{produs.categorie_nume ?? "No category"}</dd>
@@ -154,7 +150,13 @@ export default function ProdusDetaliuPage() {
                 {produs.specificatii && (
                   <>
                     <dt>Specs</dt>
-                    <dd>{produs.specificatii}</dd>
+                    <dd>
+                      <ul className={styles.specs}>
+                        {listaSpecificatii(produs.specificatii).map((spec) => (
+                          <li key={spec}>{spec}</li>
+                        ))}
+                      </ul>
+                    </dd>
                   </>
                 )}
 

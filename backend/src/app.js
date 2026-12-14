@@ -4,6 +4,9 @@ import produseRouter from "./routes/produse.js";
 import categoriiRouter from "./routes/categorii.js";
 import authRouter from "./routes/auth.js";
 import shopRouter from "./routes/shop.js";
+import uploadRouter from "./routes/upload.js";
+import comenziRouter from "./routes/comenzi.js";
+import { UPLOAD_DIR } from "./uploads.js";
 import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
@@ -26,6 +29,13 @@ app.use("/categorii", categoriiRouter);
 
 // Magazinul public (doar citire), fără token
 app.use("/shop", shopRouter);
+
+// Pozele încărcate de vânzători: încărcarea cere token, afișarea e publică
+app.use("/upload", requireAuth, uploadRouter);
+app.use("/uploads", express.static(UPLOAD_DIR, { maxAge: "7d", index: false }));
+
+// Comenzile: doar pentru utilizatorii autentificați
+app.use("/comenzi", requireAuth, comenziRouter);
 
 // Rută necunoscută
 app.use((req, res) => {

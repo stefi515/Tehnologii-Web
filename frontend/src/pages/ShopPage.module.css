@@ -1,3 +1,93 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Versiunea finală: banner cu poză în fundal */
+.hero {
+  border-radius: 10px;
+  padding: 48px 36px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(25, 5, 6, 0.94) 0%, rgba(25, 5, 6, 0.75) 55%, rgba(25, 5, 6, 0.35) 100%),
+    url("/img/canon-24-70.jpg") center / cover;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #f2b8b8;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+
+.lead {
+  max-width: 520px;
+  margin: 0 0 20px;
+  color: #f4e4e4;
+}
+
+.stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: #f4e4e4;
+}
+
+.stats strong {
+  font-size: 1.3rem;
+  color: #fff;
+  margin-right: 4px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip span {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chipActive {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.chipActive span {
+  color: #f8dede;
+}
+
 .header {
   display: flex;
   justify-content: space-between;
@@ -26,7 +116,7 @@
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  min-width: 240px;
+  min-width: 260px;
 }
 
 .search:focus {
@@ -34,17 +124,86 @@
   border-color: var(--accent);
 }
 
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding: 14px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.filters select,
+.filters input[type="number"] {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  min-width: 130px;
+}
+
+.filters input[type="number"] {
+  width: 110px;
+  min-width: 0;
+}
+
+.filters .check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  color: var(--text);
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.reset {
+  margin-left: auto;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
 }
 
 @media (max-width: 600px) {
+  .hero {
+    padding: 32px 20px;
+  }
+
   .search {
     width: 100%;
+    min-width: 0;
   }
 }

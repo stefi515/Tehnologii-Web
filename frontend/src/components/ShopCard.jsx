@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
-import { ETICHETE_CONDITIE } from "../constants.js";
+import { ETICHETE_CONDITIE, formatPret } from "../constants.js";
+import { imageUrl } from "../api.js";
+import NoPhoto from "./NoPhoto.jsx";
+import AddToCartButton from "./AddToCartButton.jsx";
 import styles from "./ShopCard.module.css";
 
-// Cardul din magazinul public: doar afișare, fără butoane de modificare.
+// Cardul din magazinul public: fără butoane de modificare, doar „Add to cart”.
 // Are data-testid-uri proprii (shop-item), ca să nu se confunde cu lista vânzătorului (item).
 export default function ShopCard({ produs }) {
   return (
@@ -10,18 +13,31 @@ export default function ShopCard({ produs }) {
       className={!produs.inStoc ? `${styles.card} ${styles.soldOut}` : styles.card}
       data-testid="shop-item"
     >
-      <div className={styles.imageContainer}>
+      <Link to={`/shop/${produs.id}`} className={styles.imageContainer} tabIndex={-1}>
         {produs.imagine ? (
-          <img src={produs.imagine} alt={produs.titlu} className={styles.image} />
+          <img
+            src={imageUrl(produs.imagine)}
+            alt={produs.titlu}
+            className={styles.image}
+            loading="lazy"
+          />
         ) : (
-          <div className={styles.noImage}>No photo</div>
+          <NoPhoto />
         )}
         <span className={`badge badge-${produs.conditie} ${styles.badgePos}`}>
           {ETICHETE_CONDITIE[produs.conditie] || produs.conditie}
         </span>
-      </div>
+        {!produs.inStoc && <span className={styles.soldOutLabel}>Sold out</span>}
+      </Link>
 
       <div className={styles.details}>
+        <div className={styles.meta}>
+          {produs.categorie_nume && (
+            <span className={styles.categorie}>{produs.categorie_nume}</span>
+          )}
+          {produs.brand && <span className={styles.brand}>{produs.brand}</span>}
+        </div>
+
         <Link
           to={`/shop/${produs.id}`}
           className={styles.title}
@@ -30,20 +46,12 @@ export default function ShopCard({ produs }) {
           {produs.titlu}
         </Link>
 
-        {produs.categorie_nume && (
-          <span className={styles.categorie}>{produs.categorie_nume}</span>
-        )}
+        <span className={styles.seller}>Sold by {produs.vanzator}</span>
 
         <div className={styles.bottom}>
-          <span className={styles.price}>
-            {produs.pret != null ? `${produs.pret} RON` : "Price on request"}
-          </span>
-          <span className={produs.inStoc ? styles.inStock : styles.outOfStock}>
-            {produs.inStoc ? "In Stock" : "Sold Out"}
-          </span>
+          <span className={styles.price}>{formatPret(produs.pret)}</span>
+          <AddToCartButton produs={produs} className={styles.cartButton} />
         </div>
-
-        <span className={styles.seller}>Sold by {produs.vanzator}</span>
       </div>
     </li>
   );

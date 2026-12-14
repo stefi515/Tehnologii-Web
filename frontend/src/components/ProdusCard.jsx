@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import { ETICHETE_CONDITIE } from "../constants.js";
+import { ETICHETE_CONDITIE, formatPret } from "../constants.js";
+import { imageUrl } from "../api.js";
+import NoPhoto from "./NoPhoto.jsx";
 import styles from "./ProdusCard.module.css";
 
 export default function ProdusCard({ produs, onToggle, onDelete }) {
@@ -11,14 +13,16 @@ export default function ProdusCard({ produs, onToggle, onDelete }) {
       data-testid="item"
       data-id={produs.id}
     >
-      {produs.imagine && (
-        <div className={styles.imageContainer}>
-          <img src={produs.imagine} alt={produs.titlu} className={styles.image} />
-          <span className={`badge badge-${produs.conditie} ${styles.badgePos}`}>
-            {ETICHETE_CONDITIE[produs.conditie] || produs.conditie}
-          </span>
-        </div>
-      )}
+      <div className={styles.imageContainer}>
+        {produs.imagine ? (
+          <img src={imageUrl(produs.imagine)} alt={produs.titlu} className={styles.image} />
+        ) : (
+          <NoPhoto />
+        )}
+        <span className={`badge badge-${produs.conditie} ${styles.badgePos}`}>
+          {ETICHETE_CONDITIE[produs.conditie] || produs.conditie}
+        </span>
+      </div>
 
       <div className={styles.details}>
         <Link
@@ -33,11 +37,7 @@ export default function ProdusCard({ produs, onToggle, onDelete }) {
           <span className={styles.categorie}>{produs.categorie_nume}</span>
         )}
 
-        {!produs.imagine && (
-          <span className={`badge badge-${produs.conditie}`}>
-            {ETICHETE_CONDITIE[produs.conditie] || produs.conditie}
-          </span>
-        )}
+        <span className={styles.price}>{formatPret(produs.pret)}</span>
 
         <label className={styles.stockControl}>
           <input

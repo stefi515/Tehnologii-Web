@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useCart } from "../cart/CartContext.jsx";
 import styles from "./Layout.module.css";
 
 function temaInitiala() {
@@ -16,6 +17,7 @@ function navClass({ isActive }) {
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
   const { user, logout } = useAuth();
+  const { produse: cos } = useCart();
   const navigate = useNavigate();
 
   function handleTema() {
@@ -33,16 +35,27 @@ export default function Layout() {
     <>
       <header className={styles.header}>
         <div className={styles.inner}>
-          <span className={styles.logo}>PhotoGear Store</span>
+          <Link to="/shop" className={styles.logo}>
+            PhotoGear Store
+          </Link>
           <div className={styles.actions}>
             <nav className={styles.nav} data-testid="nav">
               <NavLink to="/shop" className={navClass}>
                 Shop
               </NavLink>
+              <NavLink to="/cos" className={navClass}>
+                Cart
+                {cos.length > 0 && <span className={styles.cartCount}>{cos.length}</span>}
+              </NavLink>
               {user && (
-                <NavLink to="/" end className={navClass}>
-                  My Listings
-                </NavLink>
+                <>
+                  <NavLink to="/" end className={navClass}>
+                    My Listings
+                  </NavLink>
+                  <NavLink to="/comenzi" className={navClass}>
+                    My Orders
+                  </NavLink>
+                </>
               )}
               <NavLink to="/despre" className={navClass}>
                 About

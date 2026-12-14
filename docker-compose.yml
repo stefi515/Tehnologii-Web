@@ -41,6 +41,9 @@ services:
       DB_NAME: ${DB_NAME:-photogear}
       JWT_SECRET: ${JWT_SECRET:?seteaza JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+    volumes:
+      # pozele încărcate de vânzători rămân între reporniri, ca datele din bază
+      - uploads:/app/uploads
     ports:
       - "${BACKEND_PORT:-3001}:3001"
     depends_on:
@@ -62,3 +65,4 @@ services:
 
 volumes:
   db_data:
+  uploads:

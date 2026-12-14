@@ -1,0 +1,10 @@
+/* Butoanele folosesc .btn / .btn-secondary din index.css (stiluri comune) */
+.own {
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.inCart {
+  white-space: nowrap;
+}

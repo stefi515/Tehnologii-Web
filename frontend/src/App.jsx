@@ -8,23 +8,27 @@ import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ShopPage from "./pages/ShopPage.jsx";
 import ShopDetaliuPage from "./pages/ShopDetaliuPage.jsx";
+import CosPage from "./pages/CosPage.jsx";
+import ComenziPage from "./pages/ComenziPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {/* Publice: magazinul (doar citire), Despre, autentificarea */}
+        {/* Publice: magazinul (doar citire), coșul, Despre, autentificarea */}
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/shop/:id" element={<ShopDetaliuPage />} />
+        <Route path="/cos" element={<CosPage />} />
         <Route path="/despre" element={<DesprePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* Private: anunțurile vânzătorului autentificat */}
+        {/* Private: anunțurile vânzătorului autentificat și comenzile lui */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<ProdusePage />} />
           <Route path="/produse/:id" element={<ProdusDetaliuPage />} />
+          <Route path="/comenzi" element={<ComenziPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

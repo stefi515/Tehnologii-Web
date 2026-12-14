@@ -5,7 +5,7 @@
 }
 
 .inner {
-  max-width: 1000px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 14px 16px;
   display: flex;
@@ -16,6 +16,8 @@
 }
 
 .logo {
+  color: var(--header-text);
+  text-decoration: none;
   font-family: var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -34,6 +36,22 @@
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
+}
+
+/* numărul de produse din coș, lângă „Cart” */
+.cartCount {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
 }
 
 .link {
@@ -92,7 +110,7 @@
 }
 
 .main {
-  max-width: 1000px;
+  max-width: 1120px;
   margin: 24px auto;
   padding: 0 16px;
 }

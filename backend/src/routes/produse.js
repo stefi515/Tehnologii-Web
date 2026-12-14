@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "../db.js";
 import { parseId, valideazaProdus } from "../validation.js";
+import { stergePoza } from "../uploads.js";
 
 const router = Router();
 
@@ -75,8 +76,8 @@ router.post("/", async (req, res) => {
   // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
   const [result] = await pool.query(
     `INSERT INTO produse
-       (user_id, categorie_id, titlu, inStoc, conditie, brand, imagine, descriere, specificatii)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (user_id, categorie_id, titlu, inStoc, conditie, brand, pret, imagine, descriere, specificatii)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       req.user.id,
       date.categorie_id,
@@ -84,6 +85,7 @@ router.post("/", async (req, res) => {
       date.inStoc,
       date.conditie,
       date.brand ?? null,
+      date.pret ?? null,
       date.imagine ?? null,
       date.descriere ?? null,
       date.specificatii ?? null,
@@ -114,6 +116,11 @@ router.patch("/:id", async (req, res) => {
     [...coloane.map((col) => date[col]), produs.id, req.user.id]
   );
 
+  // Poza veche, încărcată de vânzător, nu mai e folosită
+  if (date.imagine !== undefined && date.imagine !== produs.imagine) {
+    await stergePoza(produs.imagine);
+  }
+
   res.json(await getProdus(produs.id, req.user.id));
 });
 
@@ -126,6 +133,7 @@ router.delete("/:id", async (req, res) => {
     produs.id,
     req.user.id,
   ]);
+  await stergePoza(produs.imagine);
   res.status(204).end();
 });
 

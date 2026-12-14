@@ -88,3 +88,8 @@
   border-radius: 999px;
   color: var(--muted);
 }
+
+/* Versiunea finală: prețul pe card */
+.price {
+  font-weight: 700;
+}

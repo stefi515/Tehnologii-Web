@@ -45,6 +45,30 @@ async function request(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
+// Pozele încărcate stau pe backend (/uploads/...); cele din public/img și linkurile https rămân la fel
+export function imageUrl(imagine) {
+  if (!imagine) return null;
+  return imagine.startsWith("/uploads/") ? `${API_URL}${imagine}` : imagine;
+}
+
+// Încărcarea unei poze: FormData, fără Content-Type JSON (browserul pune singur antetul potrivit)
+export async function uploadImagine(fisier) {
+  const date = new FormData();
+  date.append("imagine", fisier);
+  const token = getToken();
+  const res = await fetch(`${API_URL}/upload`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: date,
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && token) onUnauthorized();
+    throw new Error(body.error || `Eroare server: ${res.status}`);
+  }
+  return body.url;
+}
+
 // Autentificare
 export function login(email, parola) {
   return request("/auth/login", {
@@ -97,4 +121,13 @@ export function fetchShop() {
 
 export function fetchShopProdus(id) {
   return request(`/shop/${id}`);
+}
+
+// Comenzile din coș (cer token)
+export function createComanda(comanda) {
+  return request("/comenzi", { method: "POST", body: JSON.stringify(comanda) });
+}
+
+export function fetchComenzi() {
+  return request("/comenzi");
 }

@@ -109,3 +109,13 @@
 .cancel:hover {
   background: var(--bg);
 }
+
+/* Versiunea finală: specificațiile ca listă */
+.specs {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.specs li {
+  margin-bottom: 2px;
+}

@@ -8,6 +8,9 @@ RUN npm ci --omit=dev
 
 COPY src ./src
 
+# Folderul pentru pozele încărcate (în compose e montat volumul uploads)
+RUN mkdir -p uploads && chown node:node uploads
+
 # Nu rula ca root în container
 USER node
 EXPOSE 3001
